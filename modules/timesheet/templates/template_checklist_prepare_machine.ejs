@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายงานเตรียมความพร้อมเครื่องจักร</title>
+    <link rel="stylesheet" href="http://192.168.5.25:4070/timesheet/templates/template_checklist_prepare_machine.css" />
+</head>
+
+<body>
+    <% const head=data.head; const extension=data.extension; const detail=data.detail; const
+        detail_with_problem=data.detail_with_problem; const groupedDetail=detail.reduce((acc, item)=> {
+        let group = acc.find(g => g.checklist_group_id === item.checklist_group_id);
+
+        if (!group) {
+        group = {
+        checklist_group_id: item.checklist_group_id,
+        checklist_group_name: item.checklist_group_name,
+        detail: []
+        };
+        acc.push(group);
+        }
+
+        group.detail.push({
+        detail_id: item.detail_id,
+        detail_name: item.detail_name,
+        detail_value: item.detail_value,
+        detail_remark: item.detail_remark,
+        detail_cause: item.detail_cause,
+        detail_problem: item.detail_problem
+        });
+
+        return acc;
+        }, []);%>
+        <div class="text-right" style="font-size: 12px;">
+            <%= head.fm_id %>
+        </div>
+        <table>
+            <tbody>
+                <tr>
+                    <td class="text-center text-heading" style="width: 30%;">เลขที่เอกสาร: <%= head.checklist_code %>
+                    </td>
+                    <td class="text-center text-heading" style="width: 40%;">
+                        <%= head.doc_name %>
+                    </td>
+                    <td class="text-center text-heading" style="width: 30%;">วัน/เดือน/ปี: <%= head.doc_date %>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <% if (head.fm_id==='FM-751-11-01 Rev.08' ) { %>
+            <table class="mt-2">
+                <tbody>
+                    <tr>
+                        <td class="no-border" colspan="2"><b>Job ID</b>: <%= head.jobid %>
+                        </td>
+                        <td class="no-border" colspan="4"><b>Job Name</b>: <%= head.job_name %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="no-border" colspan="2"><b>เครื่องจักร</b>: <%= head.machine_name %>
+                        </td>
+                        <td class="no-border" colspan="4"><b>ชิ้นส่วน</b>: <%= head.part_name %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="no-border" colspan="2"><b>กะการทำงาน</b>: <%= head.shift_name %>
+                        </td>
+                        <td class="no-border" colspan="4"><b>ความยาวกระดาษที่ตัด(inch)</b>: <%=
+                                extension[0].cut_paper_length.toLocaleString() || '-' %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="no-border" colspan="2"><b>Speed(sheet/min)</b>: <%=
+                                extension[0].speed.toLocaleString() || '-' %>
+                        </td>
+                        <td class="no-border" colspan="4"><b>Insert QTY</b>: <%=
+                                extension[0].insert_qty.toLocaleString() || '-' %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="no-border">
+                            <% if (Number(extension[0].tension1)===1) { %>
+                                &#x2611;
+                                <% } else { %>
+                                    &#x2610;
+                                    <% } %>
+                                        Unit 1
+                        </td>
+                        <td class="no-border">
+                            <b>Max Tension</b>: <%= extension[0].max_tension1 !=null ? extension[0].max_tension1.toLocaleString() + '%' : '-' %>
+                        </td>
+                        <td class="no-border">
+                            <b>Min Tension</b>: <%= extension[0].min_tension1 !=null ? extension[0].min_tension1.toLocaleString() + '%' : '-' %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="no-border">
+                            <% if (Number(extension[0].tension2)===1) { %>
+                                &#x2611;
+                                <% } else { %>
+                                    &#x2610;
+                                    <% } %>
+                                        Unit 2
+                        </td>
+                        <td class="no-border">
+                            <b>Max Tension</b>: <%= extension[0].max_tension2 !=null ? extension[0].max_tension2.toLocaleString() + '%' : '-' %>
+                        </td>
+                        <td class="no-border">
+                            <b>Min Tension</b>: <%= extension[0].min_tension2 !=null ? extension[0].min_tension2.toLocaleString() + '%' : '-' %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="no-border">
+                            <% if (Number(extension[0].tension3)===1) { %>
+                                &#x2611;
+                                <% } else { %>
+                                    &#x2610;
+                                    <% } %>
+                                        Unit 3
+                        </td>
+                        <td class="no-border">
+                            <b>Max Tension</b>: <%= extension[0].max_tension3 !=null ? extension[0].max_tension3.toLocaleString() + '%' : '-' %>
+                        </td>
+                        <td class="no-border">
+                            <b>Min Tension</b>: <%= extension[0].min_tension3 !=null ? extension[0].min_tension3.toLocaleString() + '%' : '-' %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="no-border">
+                            <% if (Number(extension[0].tension4)===1) { %>
+                                &#x2611;
+                                <% } else { %>
+                                    &#x2610;
+                                    <% } %>
+                                        Unit 4
+                        </td>
+                        <td class="no-border">
+                            <b>Max Tension</b>: <%= extension[0].max_tension4 !=null ? extension[0].max_tension4.toLocaleString() + '%' : '-' %>
+                        </td>
+                        <td class="no-border">
+                            <b>Min Tension</b>: <%= extension[0].min_tension4 !=null ? extension[0].min_tension4.toLocaleString() + '%' : '-' %>
+                        </td>
+                    </tr>
+                    <!-- <tr>
+                        <td class="no-border">
+                            <% if (Number(extension[0].tension1)===1) { %>
+                                &#x2611;
+                                <% } else { %>
+                                    &#x2610;
+                                    <% } %>
+                                        Tension NO.1
+                        </td>
+                        <td class="no-border">
+                            <% if (Number(extension[0].tension2)===1) { %>
+                                &#x2611;
+                                <% } else { %>
+                                    &#x2610;
+                                    <% } %> Tension NO.2
+                        </td>
+                        <td class="no-border">
+                            <% if (Number(extension[0].tension3)===1) { %>
+                                &#x2611;
+                                <% } else { %>
+                                    &#x2610;
+                                    <% } %> Tension NO.3
+                        </td>
+                        <td class="no-border">
+                            <% if (Number(extension[0].tension4)===1) { %>
+                                &#x2611;
+                                <% } else { %>
+                                    &#x2610;
+                                    <% } %> Tension No.4
+                        </td>
+                        <td class="no-border">
+                            <b>max</b>: <%= extension[0].max !=null ? extension[0].max.toLocaleString() : '-' %>
+                        </td>
+                        <td class="no-border">
+                            <b>min</b>: <%= extension[0].min !=null ? extension[0].min.toLocaleString() : '-' %>
+                        </td>
+                    </tr> -->
+                </tbody>
+            </table>
+            <% } %>
+                <% if (head.fm_id==='FM-751-02-03 Rev.04' ) { %>
+                    <table class="mt-2">
+                        <tbody>
+                            <tr>
+                                <td class="no-border"><b>Job ID</b>: <%= head.jobid %>
+                                </td>
+                                <td class="no-border" colspan="2"><b>Job Name</b>: <%= head.job_name %>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="no-border"><b>ชิ้นส่วน</b>: <%= head.part_name %>
+                                </td>
+                                <td class="no-border"><b>เครื่องจักร</b>: <%= head.machine_name %>
+                                </td>
+                                <td class="no-border"><b>กะการทำงาน</b>: <%= head.shift_name %>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="no-border"><b>แรงกด(ปอนด์)</b>: <%= extension[0].compression.toLocaleString()
+                                        || '-' %>
+                                </td>
+                                <td class="no-border"><b>ขนาดกระดาษที่ต้องตัด</b>: <%=
+                                        extension[0].part_paper_size.toLocaleString() || '-' %>
+                                </td>
+                                <td class="no-border"><b>แกรม</b>: <%= extension[0].part_paper_gsm.toLocaleString()
+                                        || '-' %>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <% } %>
+                        <% if (head.fm_id==='FM-751-09-04 Rev.04' ) { %>
+                            <table class="mt-2">
+                                <tbody>
+                                    <tr>
+                                        <td class="no-border"><b>เครื่องจักร</b>: <%= head.machine_name %>
+                                        </td>
+                                        <td class="no-border" colspan="2"><b>กะการทำงาน</b>: <%= head.shift_name %>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="no-border"><b>Job ID</b>: <%= head.jobid %>
+                                        </td>
+                                        <td class="no-border" colspan="2"><b>Job Name</b>: <%= head.job_name %>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="no-border"><b>แรงดัน(bar)</b>: <%=
+                                                extension[0].pressure.toLocaleString() || '-' %>
+                                        </td>
+                                        <td class="no-border" colspan="2"><b>ความเร็ว(Speed/hr)</b>: <%=
+                                                extension[0].speed.toLocaleString() || '-' %>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <% } %>
+                                <% groupedDetail.forEach((group_detail, gIndex)=> { %>
+                                    <table class="mt-2">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="17" class="text-left">
+                                                    <%= group_detail.checklist_group_name %>
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <th>ลำดับ</th>
+                                                <th colspan="9">รายการตรวจสอบ</th>
+                                                <th>ปกติ</th>
+                                                <th>ผิดปกติ</th>
+                                                <th colspan="5">หมายเหตุ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% group_detail.detail.forEach((d, index)=> { %>
+                                                <tr>
+                                                    <td class="text-center">
+                                                        <%= index + 1 %>
+                                                    </td>
+                                                    <td colspan="9">
+                                                        <%= d.detail_name %>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <% if (d.detail_value===1 ) { %>
+                                                            &#x2714; <!-- ✔ -->
+                                                            <% } %>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <% if (d.detail_value===0 ) { %>
+                                                            &#x2714; <!-- ✔ -->
+                                                            <% } %>
+                                                    </td>
+                                                    <td colspan="5">
+                                                        <%= d.detail_remark || "" %>
+                                                    </td>
+                                                </tr>
+                                                <% }) %>
+                                        </tbody>
+                                    </table>
+                                    <% }) %>
+                                        <% if (head.type_id===10 ) { %>
+                                            <table class="mt-1">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="17">การแก้ไขรายการผิดปกติ</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>ลำดับ</th>
+                                                        <th colspan="6">รายการตรวจสอบ</th>
+                                                        <th colspan="5">ปัญหาที่พบ</th>
+                                                        <th colspan="5">วิธีแก้ไข</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% if (detail_with_problem && detail_with_problem.length> 0) { %>
+                                                        <% detail_with_problem.forEach((d, index)=> { %>
+                                                            <tr>
+                                                                <td style="text-align:center;">
+                                                                    <%= index + 1 %>
+                                                                </td>
+                                                                <td colspan="6">
+                                                                    <%= d.detail_name %>
+                                                                </td>
+                                                                <td colspan="5">
+                                                                    <%= d.detail_problem || "-" %>
+                                                                </td>
+                                                                <td colspan="5">
+                                                                    <%= d.detail_solution || "-" %>
+                                                                </td>
+                                                            </tr>
+                                                            <% }) %>
+                                                                <% } else { %>
+                                                                    <tr>
+                                                                        <td colspan="17" style="text-align:center;">
+                                                                            ไม่พบรายการผิดปกติ</td>
+                                                                    </tr>
+                                                                    <% } %>
+                                                </tbody>
+
+                                            </table>
+                                            <% } %>
+                                                <table style="margin-top: 2rem;">
+                                                    <tbody>
+                                                        <% const rows=(head.type_id===52 || head.type_id===36) ? [ {
+                                                            label: "ผู้ตรวจสอบ:" , value: head.worker_name }, {
+                                                            label: "ตำแหน่ง:" , value: head.worker_position }, {
+                                                            label: "วันที่และเวลา:" , value: head.created } ] : [ {
+                                                            label: "ผู้ตรวจสอบ:" , value: head.worker_name }, {
+                                                            label: "ผู้อนุมัติ:" , value: head.leader_name }, {
+                                                            label: "ตำแหน่งผู้อนุมัติ:" , value: head.leader_position },
+                                                            { label: "วันที่และเวลา:" , value: head.created } ]; %>
+                                                            <% rows.forEach(r=> { %>
+                                                                <tr>
+                                                                    <td colspan="4" class="text-right no-border"><b>
+                                                                            <%= r.label %>
+                                                                        </b></td>
+                                                                    <td class="no-border">
+                                                                        <%= r.value || "-" %>
+                                                                    </td>
+                                                                </tr>
+                                                                <% }) %>
+                                                    </tbody>
+                                                </table>
+
+
+                                                <!-- <pre><%= JSON.stringify(data, null, 2) %></pre> -->
+</body>
+
+</html>

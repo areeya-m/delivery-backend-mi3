@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายงานตรวจสอบคุณภาพ</title>
+    <link rel="stylesheet" href="http://192.168.5.25:4070/timesheet/templates/template.css" />
+</head>
+
+<body>
+    <% const head=data.head[0]; const detail=data.detail; %>
+        <div class="text-right" style="font-size: 12px;">
+            <%= head.fm_rev_id %>
+        </div>
+
+        <table>
+            <tbody>
+                <tr>
+                    <td class="text-center text-heading" style="width: 30%;">เลขที่เอกสาร: <%= head.doc_code %>
+                    </td>
+                    <td class="text-center text-heading" style="width: 40%;">
+                        <%= head.doc_title %>
+                    </td>
+                    <td class="text-center text-heading" style="width: 30%;">วัน/เดือน/ปี: <%= head.doc_date_th %>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="table-heading" style="margin-top: 4px;">
+            <tbody>
+                <tr>
+                    <td class="no-border" style="width: 25%;"><b>Job ID: </b>
+                        <span class="dots">
+                            <%= head.jobid %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 50%;"><b>Job Name: </b>
+                        <span class="dots">
+                            <%= head.job_name %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 25%;">
+                        <b>ชิ้นส่วน: </b>
+                        <span class="dots" หะ>
+                            <%= head.partname %>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="table-heading" style="margin-top: 4px;">
+            <tbody>
+                <tr>
+                    <td class="no-border" style="width: 25%;"><b>กะการทำงาน: </b>
+                        <span class="dots">
+                            <%= head.shift_name %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 25%;"><b>เครื่องจักร: </b>
+                        <span class="dots">
+                            <%= head.machine_id + ' ' + head.machine_name %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 25%;">
+                        <b>ยอดงานตามแผน: </b>
+                        <span class="dots">
+                            <%= head.plan_qty %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 25%;">
+                        <b>จำนวนที่เกิดปัญหา: </b>
+                        <span class="dots">
+                            <%= head.qc_qty %>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <% const { theadColumnDay, theadColumnNight }=head.col_times_json; function buildTable(title, times, shiftId) {
+            let html=` <table style="margin-top: 1rem;" border="1" cellspacing="0" cellpadding="4">
+            <thead>
+                <tr>
+                    <th class="table-title text-center text-heading" colspan="${times.length + 1}"
+                        style="background:#ddd;">
+                        ${title}
+                    </th>
+                </tr>
+                <tr>
+                    <th style="background:#ddd;">รายการตรวจสอบ</th>`;
+                    times.forEach(t => {
+                    html += `<th style="background:#ddd;">${t}</th>`;
+                    });
+                    html += `
+                </tr>
+            </thead>
+            <tbody>`;
+
+                // ตัวนับสำหรับแถวที่ไม่ใช่ detail_id === 0
+                let idx = 0;
+                head.row_detail_json.forEach(d => {
+                const isNoProblem = d.detail_id === 0;
+                // แถว detail_id=0 พื้นหลังเทา
+                html += `<tr${isNoProblem ? ` style="background:#eee;" ` : '' }>`;
+
+                    // เตรียม prefix: ถ้าไม่ใช่ no-problem ให้เพิ่ม index
+                    let label = '';
+                    if (!isNoProblem) {
+                    idx += 1;
+                    label = `${idx}. `;
+                    }
+
+                    html += `<td style="white-space: nowrap;">${label}${d.detail_name}</td>`;
+
+                    times.forEach(t => {
+                    const rawVal = (typeof detailMap !== 'undefined' &&
+                    detailMap[shiftId] &&
+                    detailMap[shiftId][d.unique_id] &&
+                    detailMap[shiftId][d.unique_id][t] !== undefined)
+                    ? detailMap[shiftId][d.unique_id][t]
+                    : '';
+
+                    let display = rawVal;
+                    if (isNoProblem) {
+                    // แถวไม่พบปัญหา: ถ้า value === 1 แสดง ✔, ไม่ใช่ 1 ว่าง
+                    display = rawVal === 1 ? '✔' : '';
+                    }
+
+                    const cellBg = t === 'พัก' ? 'background:#ddd;' : '';
+                    html += `<td class="text-center" style="width:30px; ${cellBg}" data-unique-id="${d.unique_id}"
+                        data-time-text="${t}">${display}</td>`;
+                    });
+
+                    html += `</tr>`;
+                    });
+
+                    html += `
+            </tbody>
+            </table>`;
+            return html;
+            }
+            %>
+
+            <%- buildTable('กะกลางวัน', theadColumnDay, 1) %>
+                <%- buildTable('กะกลางคืน', theadColumnNight, 2) %>
+
+                    <table style="margin-top: 10px;">
+                        <tbody>
+                            <tr>
+                                <td class="no-border" style="width: 75%"></td>
+                                <td class="no-border" style="width: 25%">
+                                    <b>ผู้บันทึก: </b>
+                                    <span class="dots" style="width: 150px;">
+                                        <%= head.created_name %>
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="no-border" style="width: 75%"></td>
+                                <td class="no-border" style="width: 25%">
+                                    <b>ผู้อนุมัติ: </b>
+                                    <span class="dots" style="width: 150px;">
+                                        <%= head.emp_approved_name %>
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="no-border" style="width: 75%"></td>
+                                <td class="no-border" style="width: 25%">
+                                    <b>วันที่และเวลา: </b>
+                                    <span class="dots">(<%= head.created_date_th %>)</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+
+                    <!-- <pre>
+        <%= JSON.stringify(head, null, 2) %>
+    </pre> -->
+</body>
+
+</html>

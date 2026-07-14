@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OK Coating</title>
+    <link rel="stylesheet" href="http://192.168.5.25:4070/timesheet/templates/template_ok_coating.css" />
+</head>
+
+<body>
+    <div class="paper">
+        <div class="head full-screen">
+            <table>
+                <tbody>
+                    <tr>
+                        <td class="no-border-b w25 center" style="text-wrap:nowrap;">
+                            <span class="h3">
+                                <%= data.head[0].doc_title %>
+                            </span>
+                        </td>
+                        <td class="no-border-b center">
+                            Date & Time <%= data.head[0].created_date %>
+                        </td>
+                        <td class="no-border-b w20 center">
+                            NO. <%= data.head[0].ok_sheet_number %>
+                        </td>
+                        <td class="no-border-b w20 center">
+                            <%= data.head[0].fm_id %>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table>
+                <tbody>
+                    <tr>
+                        <td class="w25 center">
+                            Job No: <%= data.head[0].job_id %>
+                        </td>
+                        <td colspan="3" class="w50">
+                            Job Name: <%= data.head[0].job_name %>
+                        </td>
+                        <td class="w25">
+                            AE: <%= data.head[0].ae_emp_name %>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="no-border-b w25 center">
+                            M/C: <%= data.head[0].machine_name %>
+                        </td>
+                        <td colspan="3" class="no-border-b w50">
+                            Part Name: <%= data.head[0].part_name %>
+                        </td>
+                        <td class="no-border-b w25">
+                            Shift: <%= data.head[0].shift_name %>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table>
+                <tbody>
+                    <tr>
+                        <td class="no-border-b" colspan="2">
+                            Paper: <%= data.head[0].item_name %>
+                        </td>
+                        <td class="no-border-b w10">
+                            Gsm: <%= data.head[0].gsm %>
+                        </td>
+                        <td class="no-border-b w15">
+                            Size: <%= data.head[0].paper_size %>
+                        </td>
+                        <td class="no-border-b w25">
+                            <%= data.head[0].machinecat %>: <%= data.head[0].process_name %>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <% if (data.head[0].ok_doc_type_id===3) { %>
+            <div class="body body-2 full-screen">
+                <table>
+                    <tbody>
+                        <tr style="height: 15%;">
+                            <td class="no-border-b center bold">Approved UV Coating Process</td>
+                            <td class="no-border-b w25 center bold">
+                                Approved
+                            </td>
+                        </tr>
+                        <% data.checklist.forEach(function(item, index) { %>
+                            <tr>
+                                <td class="no-border-b no-border-t" style="padding-left: 2rem;">
+                                    <%=index + 1%>.
+                                        <%= item.checklist_name %>
+                                </td>
+                                <td class="no-border-b no-border-t w25 checkbox-cell">
+                                    <% if (item.checklist_value===1) { %>
+                                        &#x2611; <!-- ☑ -->
+                                        <% } else { %>
+                                            &#x2610; <!-- ☐ -->
+                                            <% } %>
+                                </td>
+
+                            </tr>
+                            <% }); %>
+                    </tbody>
+                </table>
+                <table>
+                    <% function findField(fieldName) { return data.detail.find(item=>
+                        item.field_name === fieldName) || {};
+                        }
+                        const uvItem = findField('uv_item_name');
+                        const uvLot = findField('uv_lot_number');
+                        const uvPattern = findField('pattern');
+                        const uvSpeed = findField('speed');
+                        %>
+                        <tbody>
+                            <tr>
+                                <td rowspan="2">
+                                    <div>
+                                        <p class="center"><b>น้ำยาที่ใช้</b></p>
+                                        <p>
+                                            <b>
+                                                <%= uvItem.field_label || 'N/A' %>
+                                            </b> : <%= uvItem.field_value || '-' %>
+                                        </p>
+                                        <p>
+                                            <b>
+                                                <%= uvLot.field_label || 'N/A' %>
+                                            </b> : <%= uvLot.field_value || '-' %>
+                                        </p>
+                                    </div>
+                                </td>
+                                </td>
+                                <td class="w20">
+                                    <div>
+                                        <p>
+                                            <b>
+                                                <%= uvPattern.field_label || 'N/A' %>
+                                            </b> : <%= uvPattern.field_value || '-' %>
+                                        </p>
+                                    </div>
+                                </td>
+                                <td rowspan="2" class="w20">
+                                    <div>
+                                        <p class="center" style="position: relative;top: -10px;">
+                                            <b>Operator</b>
+                                        </p>
+                                        <p class="center" style="position: relative;bottom: -5px;">
+                                            ...........................................</p>
+                                        <p class="center" style="line-height: 0;">( <%= data.head[0].operator_name %> )
+                                        </p>
+                                    </div>
+                                </td>
+                                <td rowspan="2" class="w20">
+                                    <div>
+                                        <p class="center" style="position: relative;top: -10px;">
+                                            <b>Supervisor</b>
+                                        </p>
+                                        <p class="center" style="position: relative;bottom: -5px;">
+                                            ...........................................</p>
+                                        <p class="center" style="line-height: 0;">( <%= data.head[0].supervisor_name %>
+                                                )
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="w20">
+                                    <div>
+                                        <p>
+                                            <b>
+                                                <%= uvSpeed.field_label || 'N/A' %>
+                                            </b> : <%= uvSpeed.field_number_value.toLocaleString() || '-' %> sheet/hr
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                </table>
+            </div>
+            <% } else if (data.head[0].ok_doc_type_id===4) { %>
+                <div class="body body-3 full-screen">
+                    <table>
+                        <% function findField(fieldName) { return data.detail.find(item=>
+                            item.field_name === fieldName) || {};
+                            }
+                            const oppTemperature = findField('temperature');
+                            const oppPressure = findField('pressure');
+                            const oppFullForce = findField('pull_force');
+                            const oppSpeed = findField('speed');
+                            const oppGlossValue = findField('gloss_value');
+                            const oppAdhesionTest = findField('adhesion_test_result');
+                            %>
+                            <tbody>
+                                <tr style="height: 15%;">
+                                    <td class="no-border-b center bold">Approved OPP Coating Process</td>
+                                    <td class="no-border-b w10 center bold">Approved</td>
+                                    <td class="no-border-b w25" rowspan="<%= data.checklist.length + 1 %>">
+                                        <p><b>
+                                                <%= oppTemperature.field_label || 'N/A' %>
+                                            </b> : <%= oppTemperature.field_number_value.toLocaleString() || '-' %>
+                                                &deg;C</p>
+                                        <p><b>
+                                                <%= oppPressure.field_label || 'N/A' %>
+                                            </b> : <%= oppPressure.field_number_value.toLocaleString() || '-' %> psi</p>
+                                        <p><b>
+                                                <%= oppFullForce.field_label || 'N/A' %>
+                                            </b> : <%= oppFullForce.field_number_value.toLocaleString() || '-' %> kN</p>
+                                        <p><b>
+                                                <%= oppSpeed.field_label || 'N/A' %>
+                                            </b> : <%= oppSpeed.field_number_value.toLocaleString() || '-' %> sheet/hr
+                                        </p>
+                                        <p><b>
+                                                <%= oppGlossValue.field_label || 'N/A' %>
+                                            </b> : <%= oppGlossValue.field_number_value.toLocaleString() || '-' %> GU
+                                        </p>
+                                        <p><b>
+                                                <%= oppAdhesionTest.field_label || 'N/A' %>
+                                            </b> : <%= oppAdhesionTest.field_value || '-' %>
+                                        </p>
+                                    </td>
+                                </tr>
+                                <% data.checklist.forEach(function(item, index) { %>
+                                    <tr>
+                                        <td class="no-border-b no-border-t" style="padding-left: 2rem;">
+                                            <%= index + 1 %>. <%= item.checklist_name %>
+                                        </td>
+                                        <td class="no-border-b no-border-t w10 checkbox-cell">
+                                            <% if (item.checklist_value===1) { %>
+                                                &#x2611;
+                                                <% } else { %>
+                                                    &#x2610;
+                                                    <% } %>
+                                        </td>
+                                    </tr>
+                                    <% }); %>
+                            </tbody>
+
+                    </table>
+                    <table>
+                        <% function findField(fieldName) { return data.detail.find(item=>
+                            item.field_name === fieldName) || {};
+                            }
+                            const filmItemName = findField('film_item_name');
+                            const filmLotNumber = findField('film_lot_number');
+                            const glueItemName = findField('glue_item_name');
+                            const glueLotNumber = findField('glue_lot_number');
+                            %>
+                            <tbody>
+                                <tr>
+                                    <td class="no-border-b">
+                                        <p class="center" style="line-height: 1;margin: 0;"><b>Film ที่ใช้</b></p>
+                                        <p class="text-limit" style="line-height: 1;margin: 0;">
+                                            <b>
+                                                <%= filmItemName.field_label || 'N/A' %>
+                                            </b> : <%= filmItemName.field_value || '-' %>
+                                        </p>
+                                        <p style="line-height: 1;margin: 0;">
+                                            <b>
+                                                <%= filmLotNumber.field_label || 'N/A' %>
+                                            </b> : <%= filmLotNumber.field_value || '-' %>
+                                        </p>
+                                    </td>
+                                    <td class="no-border-b">
+                                        <p class="center" style="line-height: 1;margin: 0;"><b>กาวที่ใช้</b></p>
+                                        <p class="text-limit" style="line-height: 1;margin: 0;">
+                                            <b>
+                                                <%= glueItemName.field_label || 'N/A' %>
+                                            </b> : <%= glueItemName.field_value || '-' %>
+                                        </p>
+                                        <p style="line-height: 1;margin: 0;">
+                                            <b>
+                                                <%= glueLotNumber.field_label || 'N/A' %>
+                                            </b> : <%= glueLotNumber.field_value || '-' %>
+                                        </p>
+                                    </td>
+                                    <td class="no-border-b w20">
+                                        <p class="center" style="position: relative;top: -5px;line-height: 1;"><b>Operator</b></p>
+                                        <p class="center" style="position: relative;bottom: -5px;">
+                                            ...........................................</p>
+                                        <p class="center" style="line-height: 0;">( <%= data.head[0].operator_name %>
+                                                )
+                                        </p>
+                                    </td>
+                                    <td class="no-border-b w20">
+                                        <p class="center" style="position: relative;top: -5px;line-height: 1;"><b>Supervisor</b></p>
+                                        <p class="center" style="position: relative;bottom: -5px;">
+                                            ...........................................</p>
+                                        <p class="center" style="line-height: 0;">( <%= data.head[0].supervisor_name %>
+                                                )
+                                        </p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                    </table>
+                </div>
+                <% } else if (data.head[0].ok_doc_type_id===5) { %>
+                    <div class="body body-1 full-screen">
+                        <% function findField(fieldName) { return data.detail.find(item=>
+                            item.field_name === fieldName) || {};
+                            }
+                            const spotUVspeed = findField('speed');
+                            const spotUVglossValue = findField('gloss_value');
+                            const spotUVscreenNo = findField('screen_no');
+                            const spotUVitemName = findField('spot_uv_item_name');
+                            const spotUVLotNumber = findField('spot_uv_lot_number');
+                            %>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td rowspan="4">
+                                            <p class="center">
+                                                <b>Approved Spot UV Coating Process</b>
+                                                <% data.checklist.forEach(function(item, index) { %>
+                                                    <p style="padding-left: 2rem;">
+                                                        <%=index + 1%>.
+                                                            <%= item.checklist_name %>
+
+                                                    </p>
+                                                    <% }); %>
+                                            </p>
+                                        </td>
+                                        <td rowspan="4" class="w10">
+                                            <p class="center">
+                                                <b>Approved</b>
+                                                <% data.checklist.forEach(function(item, index) { %>
+                                                    <p class="checkbox-p">
+                                                        <% if (item.checklist_value===1) { %>
+                                                            &#x2611; <!-- ☑ -->
+                                                            <% } else { %>
+                                                                &#x2610; <!-- ☐ -->
+                                                                <% } %>
+                                                    </p>
+                                                    <% }); %>
+                                            </p>
+                                        </td>
+                                        <td class="w25">
+                                            <p style="line-height: 0.5;"><b>
+                                                    <%= spotUVspeed.field_label || 'N/A' %>
+                                                </b> : <%= spotUVspeed.field_number_value.toLocaleString() || '-' %>
+                                                    sheet/hr
+                                            </p>
+                                            <p style="line-height: 0.5;"><b>
+                                                    <%= spotUVglossValue.field_label || 'N/A' %>
+                                                </b> : <%= spotUVglossValue.field_number_value.toLocaleString() || '-'
+                                                    %>
+                                                    GU
+                                            </p>
+                                            <p style="line-height: 0.5;"><b>
+                                                    <%= spotUVscreenNo.field_label || 'N/A' %>
+                                                </b> : <%= spotUVscreenNo.field_number_value.toLocaleString() || '-' %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="w25">
+                                            <p class="center" style="line-height: 0.5;"><b>น้ำยาที่ใช้</b></p>
+                                            <p class="text-limit"><b>
+                                                    <%= spotUVitemName.field_label || 'N/A' %>
+                                                </b> : <%= spotUVitemName.field_value || '-' %>
+                                            </p>
+                                            <p style="line-height: 0.5;"><b>
+                                                    <%= spotUVLotNumber.field_label || 'N/A' %>
+                                                </b> : <%= spotUVLotNumber.field_value || '-' %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="w25">
+                                            <p class="center" style="position: relative;top: -5px;line-height: 0.5;">
+                                                <b>Operator</b>
+                                            </p>
+                                            <p class="center" style="position: relative;bottom: -5px;">
+                                                ...........................................</p>
+                                            <p class="center" style="line-height: 0;">( <%= data.head[0].operator_name
+                                                    %>
+                                                    )
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="w25">
+                                            <p class="center" style="position: relative;top: -5px;line-height: 0.5;">
+                                                <b>Supervisor</b>
+                                            </p>
+                                            <p class="center" style="position: relative;bottom: -5px;">
+                                                ...........................................</p>
+                                            <p class="center" style="line-height: 0;">( <%= data.head[0].supervisor_name
+                                                    %>
+                                                    )
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                    </div>
+                    <% } else if (data.head[0].ok_doc_type_id===6) { %>
+                        <div class="body body-4 full-screen">
+                            <% function findField(fieldName) { return data.detail.find(item=>
+                                item.field_name === fieldName) || {};
+                                }
+                                const calenderingGlossValue = findField('gloss_value');
+                                const calenderingControlTemp1 = findField('control_temp1');
+                                const calenderingControlTemp2 = findField('control_temp2');
+                                const calenderingControlPressure1 = findField('control_pressure1');
+                                const calenderingControlPressure2 = findField('control_pressure2');
+                                %>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td rowspan="2">
+                                                <p class="center">
+                                                    <b>Approved Spot UV Coating Process</b>
+                                                    <% data.checklist.forEach(function(item, index) { %>
+                                                        <p style="padding-left: 2rem;">
+                                                            <%=index + 1%>.
+                                                                <%= item.checklist_name %>
+
+                                                        </p>
+                                                        <% }); %>
+                                                </p>
+                                            </td>
+                                            <td rowspan="2">
+                                                <p class="center">
+                                                    <b>Approved</b>
+                                                    <% data.checklist.forEach(function(item, index) { %>
+                                                        <p class="checkbox-p">
+                                                            <% if (item.checklist_value===1) { %>
+                                                                &#x2611; <!-- ☑ -->
+                                                                <% } else { %>
+                                                                    &#x2610; <!-- ☐ -->
+                                                                    <% } %>
+                                                        </p>
+                                                        <% }); %>
+                                                </p>
+                                            </td>
+                                            <td class="w25">
+                                                <p class="center" style="line-height: 0.5;"><b>รายละเอียดความเงา</b></p>
+                                                <p class="center" style="line-height: 0.5;"><b><u>ค่ามาตรฐาน</u></b></p>
+                                                <p class="center" style="line-height: 0.5;">ค่าความเงา > 70 GU</p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="w25">
+                                                <p class="center" style="line-height: 0.5;"><b>ค่าความเงาที่วัดได้</b>
+                                                </p>
+                                                <p class="center" style="line-height: 0.5;">
+                                                    <%= calenderingGlossValue.field_label || 'N/A' %>
+                                                        = <%= calenderingGlossValue.field_number_value.toLocaleString()
+                                                            || '-' %> GU
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td class="no-border-t">
+                                                <p class="center" style="line-height: 1;margin: 0;"><b>ข้อกำหนดในการควบคุมอุณหภูมิ
+                                                        (Temperature control specifications)</b></p>
+                                            </td>
+                                            <td class="w25 no-border-t" rowspan="2">
+                                                <p class="center"
+                                                    style="position: relative;top: -5px;line-height: 0.5;">
+                                                    <b>Operator</b>
+                                                </p>
+                                                <p class="center" style="position: relative;bottom: -5px;">
+                                                    ...........................................</p>
+                                                <p class="center" style="line-height: 0;">( <%=
+                                                        data.head[0].operator_name %>
+                                                        )
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="no-border-t">
+                                                <p style="margin: 2px;padding-left: 2rem;">
+                                                    <% if (calenderingControlTemp1.field_value==='1' ) { %>
+                                                        &#x2611; <!-- ☑ -->
+                                                        <% } else { %>
+                                                            &#x2610; <!-- ☐ -->
+                                                            <% } %>
+                                                                <%= calenderingControlTemp1.field_label %>
+                                                </p>
+                                                <p style="margin: 2px;padding-left: 2rem;">
+                                                    <% if (calenderingControlTemp2.field_value==='1' ) { %>
+                                                        &#x2611; <!-- ☑ -->
+                                                        <% } else { %>
+                                                            &#x2610; <!-- ☐ -->
+                                                            <% } %>
+                                                                <%= calenderingControlTemp2.field_label %>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="no-border-t">
+                                                <p class="center" style="line-height: 1;margin: 0;"><b>ข้อกำหนดในการควบคุมแรงกดโมล
+                                                        (Pressure control specifications)</b></p>
+                                            </td>
+                                            <td class="w25" rowspan="2">
+                                                <p class="center"
+                                                    style="position: relative;top: -5px;line-height: 0.5;">
+                                                    <b>Supervisor</b>
+                                                </p>
+                                                <p class="center" style="position: relative;bottom: -5px;">
+                                                    ...........................................</p>
+                                                <p class="center" style="line-height: 0;">( <%=
+                                                        data.head[0].supervisor_name %>
+                                                        )
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="no-border-t">
+                                                <p style="margin: 2px;padding-left: 2rem;">
+                                                    <% if (calenderingControlPressure1.field_value==='1' ) { %>
+                                                        &#x2611; <!-- ☑ -->
+                                                        <% } else { %>
+                                                            &#x2610; <!-- ☐ -->
+                                                            <% } %>
+                                                                <%= calenderingControlPressure1.field_label %>
+                                                </p>
+                                                <p style="margin: 2px;padding-left: 2rem;">
+                                                    <% if (calenderingControlPressure2.field_value==='1' ) { %>
+                                                        &#x2611; <!-- ☑ -->
+                                                        <% } else { %>
+                                                            &#x2610; <!-- ☐ -->
+                                                            <% } %>
+                                                                <%= calenderingControlPressure2.field_label %>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                        </div>
+                        <% } else { %>
+                            <div>
+                                <!-- เนื้อหาสำหรับค่าอื่นๆ หรือค่าเริ่มต้น -->
+                                <p>ยังไม่มีการเตรียมเนื้อหาในส่วนนี้ กรุณาติดต่อ MIS</p>
+                            </div>
+                            <% } %>
+                                <!-- <h1>OK Coating Data</h1> -->
+                                <!-- <pre><%= JSON.stringify(data, null, 2) %></pre> -->
+</body>
+
+</html>

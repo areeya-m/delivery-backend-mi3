@@ -1,0 +1,7 @@
+{
+    "data": {
+        "PORT": 3070,
+        "BASE_URL": "http://localhost:3070",
+        "FRONTEND_URL": "http://localhost:3080"
+    }
+}

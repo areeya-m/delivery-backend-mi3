@@ -1,0 +1,33 @@
+{
+  "name": "server-sql",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "SET NODE_ENV=development& nodemon index.js",
+    "monitor": "SET NODE_ENV=production& nodemon index.js",
+    "production": "SET NODE_ENV=production& pm2 start index.js --name api-mi3 -i 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.2.6",
+    "config": "^3.3.7",
+    "cors": "^2.8.5",
+    "ejs": "^3.1.10",
+    "express": "^4.18.2",
+    "form-data": "^4.0.0",
+    "md5": "^2.3.0",
+    "moment": "^2.29.4",
+    "multer": "^1.4.5-lts.1",
+    "node-localstorage": "^2.2.1",
+    "nodemailer": "^6.9.16",
+    "numeral": "^2.0.6",
+    "puppeteer": "^24.15.0",
+    "sequelize": "^6.20.1",
+    "tedious": "^14.5.0",
+    "xlsx": "^0.18.5",
+    "yallist": "^5.0.0"
+  }
+}

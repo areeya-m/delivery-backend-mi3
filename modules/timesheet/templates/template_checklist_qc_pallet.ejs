@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายงานตรวจสอบคุณภาพ</title>
+    <link rel="stylesheet" href="http://192.168.5.25:4070/timesheet/templates/template.css" />
+
+    <style>
+        
+    </style>
+</head>
+<script>
+    const head = data.headData[0];
+</script>
+
+<body>
+    <!-- เลขที่เอกสาร -->
+    <% const head=data.headData[0]; %>
+
+        <div class="text-right" style="font-size: 12px;">
+            <%= head.fmRevId %>
+        </div>
+
+        <!-- <pre><%= JSON.stringify(head, null, 2) %></pre> -->
+
+        <table>
+            <tbody>
+                <tr>
+                    <td class="text-center text-heading" style="width: 30%;">เลขที่เอกสาร: <%= head.docCode %>
+                    </td>
+                    <td class="text-center text-heading" style="width: 40%;">
+                        <%= head.docName %>
+                    </td>
+                    <td class="text-center text-heading" style="width: 30%;">วัน/เดือน/ปี: <%= head.docDate %>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="table-heading" style="margin-top: 4px;">
+            <tbody>
+                <tr>
+                    <td class="no-border" style="width: 30%;"><b>Job ID: </b>
+                        <span class="dots">
+                            <%= head.jobId %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 70%;"><b>Job Name: </b>
+                        <span class="dots">
+                            <%= head.jobName %>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="table-heading">
+            <tbody>
+                <tr>
+                    <td class="no-border" style="width: 100%;"><b>ชิ้นส่วน: </b>
+                        <span class="dots">
+                            <%= head.partName %>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="table-heading">
+            <tbody>
+                <tr>
+                    <td class="no-border" style="width: 30%;"><b>
+                            <%= head.fieldNameQty1 %>:
+                        </b>
+                        <span class="dots">
+                            <%= head.qty1 %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 70%;"><b>
+                            <%= head.fieldNameQty2 %>:
+                        </b>
+                        <span class="dots">
+                            <%= head.qty2 %>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="table-heading">
+            <tbody>
+                <tr>
+                    <td class="no-border" style="width: 30%;"><b>ขนาดกระดาษที่ต้องตัด: </b>
+                        <span class="dots">
+                            <%= head.cuttingPaperSize %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 50%;"><b>เครื่องจักร: </b>
+                        <span class="dots">
+                            <%= head.machineName %>
+                        </span>
+                    </td>
+                    <td class="no-border" style="width: 20%;"><b>กะการทำงาน: </b>
+                        <span class="dots">
+                            <%= head.shiftName %>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p>
+        <table id="tb-app-checklist-1">
+            <thead>
+                <tr style="background-color: #ddd;">
+                    <th colspan="5" class="text-center">
+                        <h3>ก่อนการทำงาน</h3>
+                    </th>
+                </tr>
+                <tr>
+                    <th style="width:5%">#</th>
+                    <th>รายการ</th>
+                    <th style="width:7%">ปกติ</th>
+                    <th style="width:7%">ผิดปกติ</th>
+                    <th>หมายเหตุ</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% data.beforeStartData.forEach(item=> { %>
+                    <tr>
+                        <td class="text-center">
+                            <%= item.row_num %>
+                        </td>
+                        <td>
+                            <%= item.detail_name %>
+                        </td>
+                        <td style="text-align:center;">
+                            <%= item.detail_value==1 ? "✔" : "" %>
+                        </td>
+                        <td style="text-align:center;">
+                            <%= item.detail_value==0 ? "✘" : "" %>
+                        </td>
+                        <td>
+                            <%= item.detail_remark || '-' %>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+        </p>
+        <p>
+        <table id="tb-app-checklist-2" class="table table-bordered">
+            <thead>
+                <!-- แถวหัวข้อ "หลังการทำงาน" -->
+                <tr style="background-color: #ddd;">
+                    <th colspan="<%= 4 + unit.length %>" class="text-center">
+                        <h3>หลังการทำงาน</h3>
+                    </th>
+                </tr>
+
+                <!-- แถวหัวคอลัมน์จริง -->
+                <tr>
+                    <th style="width:5%">#</th>
+                    <th class="fixed-first-col" style="width:12%;">PL Number</th>
+                    <th>ผู้ตรวจสอบ</th>
+                    <th style="width:15%;">เวลา</th>
+                    <% unit.forEach(u=> { %>
+                        <th class="rotated-th" data-detail-id="<%= u.checklist_detail_id %>"
+                            data-detail-name="<%= u.detail_name %>">
+                            <%= u.detail_name %>
+                        </th>
+                        <% }); %>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (data.pivotData.length===0) { %>
+                    <tr>
+                        <td colspan="<%= 4 + unit.length %>" class="text-center text-muted">ไม่พบรายการตรวจสอบ</td>
+                    </tr>
+                    <% } else { %>
+                        <% data.pivotData.forEach((item, index)=> { %>
+                            <tr>
+                                <td class="text-center">
+                                    <%= index + 1 %>
+                                </td>
+                                <td class="text-center">
+                                    <%= item.pallet_code || '-' %>
+                                </td>
+                                <td>
+                                    <%= item.worker_name || '-' %>
+                                </td>
+                                <td class="text-center">
+                                    <%= item.created_time || '-' %>
+                                </td>
+                                <% unit.forEach(u=> {
+                                    const val = item[u.checklist_detail_id];
+                                    const displayVal = val === 1 ? '✔' : val === 0 ? '✘' : '-';
+                                    %>
+                                    <td style="text-align:center;">
+                                        <%= displayVal %>
+                                    </td>
+                                    <% }); %>
+                            </tr>
+                            <% }); %>
+                                <% } %>
+            </tbody>
+        </table>
+        </p>
+        <p>
+        <table id="tb-app-checklist-3">
+            <thead>
+                <tr style="background-color: #ddd;">
+                    <th colspan="5" class="text-center">
+                        <h3>รายการที่พบสิ่งผิดปกติ</h3>
+                    </th>
+                </tr>
+                <tr>
+                    <th style="width:5%">#</th>
+                    <th class="fixed-first-col" style="width:12%;">PL Number</th>
+                    <th>รายการ</th>
+                    <th>สาเหตุ</th>
+                    <th>วิธีการแก้ไข</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (data.problemDetailData.length===0) { %>
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">ไม่พบรายการผิดปกติ</td>
+                    </tr>
+                    <% } else { %>
+                        <% data.problemDetailData.forEach(item=> { %>
+                            <tr>
+                                <td class="text-center">
+                                    <%= item.row_num %>
+                                </td>
+                                <td class="text-center">
+                                    <%= item.pallet_code %>
+                                </td>
+                                <td>
+                                    <%= item.detail_name %>
+                                </td>
+                                <td>
+                                    <%= item.detail_problem %>
+                                </td>
+                                <td>
+                                    <%= item.detail_solution %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <% } %>
+            </tbody>
+        </table>
+        </p>
+        <table style="margin-top: 50px;">
+            <tbody>
+                <tr>
+                    <td class="no-border" style="width: 70%"></td>
+                    <td class="no-border text-center" style="width: 30%">
+                        <b>ผู้อนุมัติ: </b>
+                        <span class="dots" style="width: 150px;"><%= head.approvedEmpName %></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="no-border" style="width: 70%"></td>
+                    <td class="no-border text-center" style="width: 30%">
+                        <span class="dots">(<%= head.createdDateTime %>)</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</body>
+
+</html>

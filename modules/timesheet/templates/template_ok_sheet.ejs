@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OK Sheet</title>
+  <link rel="stylesheet" href="http://192.168.5.25:4070/timesheet/templates/template_ok_sheet.css" />
+</head>
+
+<body>
+  <div class="paper">
+    <div class="row-top">
+      <% const unitDefault=data?.head?.[0]?.unit_color_density?.default || []; %>
+        <% const getUnit=(i)=> unitDefault[i] ? `${unitDefault[i].unit}. ${unitDefault[i].color}` : ""; %>
+          <% const getDensity=(i)=> unitDefault[i] ? `${unitDefault[i].unit}. ${unitDefault[i].density}` : ""; %>
+            <div class="row row-1">
+              <div class="col col20 center-text">
+                <span class="title">
+                  <%= data?.head?.[0]?.document_type || "OK SHEET" %>
+                </span>
+              </div>
+              <div class="col col40 center-text">
+                <span class="sub-title">Date & Time <%= data?.head?.[0]?.date || "" %>
+                    <%= data?.head?.[0]?.time || "" %></span>
+              </div>
+              <div class="col col40 center-text">
+                <span class="sub-title">No. <%= data?.head?.[0]?.ok_no || "" %></span>
+              </div>
+            </div>
+            <div class="row row-2">
+              <div class="col col20">Job No: <%= data?.head?.[0]?.job_no || "" %>
+              </div>
+              <div class="col col50">Job Name: <%= data?.head?.[0]?.job_name || "" %>
+              </div>
+              <div class="col col30">AE: <%= data?.head?.[0]?.ae || "" %>
+              </div>
+            </div>
+            <div class="row row-3">
+              <div class="col col20">Machine: <%= data?.head?.[0]?.machine || "" %>
+              </div>
+              <div class="col col50">ชิ้นส่วน: <%= data?.head?.[0]?.section_part || "" %>
+              </div>
+              <div class="col col30">Text: <%= data?.head?.[0]?.section_text || "" %>
+              </div>
+            </div>
+            <div class="row row-4">
+              <div class="col col20">INK: <%= (data?.head?.[0]?.ink_brand || "" ).toString().toLowerCase().replace(/^./,
+                  c=> c.toUpperCase()) %></div>
+              <div class="col col25">W/B: <%= data?.head?.[0]?.wb || "" %>
+              </div>
+              <div class="col col25">ค่าความเงา: <%= data?.head?.[0]?.shadow || "" %>
+              </div>
+              <div class="col col30">ยี่ห้อ WB: <%= data?.head?.[0]?.wb_brand || "" %>
+              </div>
+            </div>
+            <div class="row row-5 no-col-divider">
+              <div class="col col12">Unit Color:</div>
+              <div class="col col11">
+                <%= getUnit(0) %>
+              </div>
+              <div class="col col11">
+                <%= getUnit(1) %>
+              </div>
+              <div class="col col11">
+                <%= getUnit(2) %>
+              </div>
+              <div class="col col11">
+                <%= getUnit(3) %>
+              </div>
+              <div class="col col11">
+                <%= getUnit(4) %>
+              </div>
+              <div class="col col11">
+                <%= getUnit(5) %>
+              </div>
+              <div class="col col11">
+                <%= getUnit(6) %>
+              </div>
+              <div class="col col11">
+                <%= getUnit(7) %>
+              </div>
+            </div>
+            <div class="row row-6 no-col-divider">
+              <div class="col col12">Density:</div>
+              <div class="col col11">
+                <%= getDensity(0) %>
+              </div>
+              <div class="col col11">
+                <%= getDensity(1) %>
+              </div>
+              <div class="col col11">
+                <%= getDensity(2) %>
+              </div>
+              <div class="col col11">
+                <%= getDensity(3) %>
+              </div>
+              <div class="col col11">
+                <%= getDensity(4) %>
+              </div>
+              <div class="col col11">
+                <%= getDensity(5) %>
+              </div>
+              <div class="col col11">
+                <%= getDensity(6) %>
+              </div>
+              <div class="col col11">
+                <%= getDensity(7) %>
+              </div>
+            </div>
+            <div class="row row-7">
+              <div class="col col50">STD Density: K <%= data?.head?.[0]?.std_density_k ?? "-" %>  C <%=
+                    data?.head?.[0]?.std_density_c ?? "-" %>  M <%= data?.head?.[0]?.std_density_m ?? "-" %>  Y <%=
+                        data?.head?.[0]?.std_density_y ?? "-" %>  W <%= data?.head?.[0]?.std_density_w ?? "-" %>
+              </div>
+              <div class="col col25">ค่าความละเอียด: <%= data?.head?.[0]?.screen_lpi || "" %>
+              </div>
+              <div class="col col25">Analog: <%= data?.head?.[0]?.analog || "" %>
+              </div>
+            </div>
+    </div>
+    <div class="row-bottom">
+      <div class="row-bottom-top">
+        <div class="rb-left rb-1 sign-cell">
+          <div class="sign-block">
+            <div class="sign-head">
+              <span class="sign-label">Operator</span>
+              <span class="sign-line"></span>
+            </div>
+            <div class="sign-name">
+              <span class="paren">(</span>
+              <span class="emp-name">
+                <%= data?.head?.[0]?.operator || "-" %>
+              </span>
+              <span class="paren">)</span>
+            </div>
+          </div>
+        </div>
+        <div class="rb-right">
+          <div class="ok-color-zone">
+            <% (data?.head?.[0]?.ok_color || []).forEach(function(item, idx){ %>
+              <div class="ok-color-row">
+                <span class="ok-label">
+                  <%= idx + 1 %>.
+                </span>
+                <span class="ok-label"><b>สี</b></span><span class="ok-value">
+                  <%= item.color_name %>
+                </span>
+                <span class="ok-label"><b>ΔE.</b></span><span class="ok-value">
+                  <%= item.delta_e %>
+                </span>
+                <span class="ok-label"><b>L*</b></span><span class="ok-value">
+                  <%= item.lab_l %>
+                </span>
+                <span class="ok-label"><b>a*</b></span><span class="ok-value">
+                  <%= item.lab_a %>
+                </span>
+                <span class="ok-label"><b>b*</b></span><span class="ok-value">
+                  <%= item.lab_b %>
+                </span>
+              </div>
+              <% }) %>
+          </div>
+        </div>
+        <div class="rb-left rb-2 sign-cell">
+          <div class="sign-block">
+            <div class="sign-head">
+              <span class="sign-label">Customer</span>
+              <span class="sign-line"></span>
+            </div>
+            <div class="sign-name">
+              <span class="paren">(</span>
+              <span class="emp-name">
+                <%= data?.head?.[0]?.customer || "-" %>
+              </span>
+              <span class="paren">)</span>
+            </div>
+          </div>
+        </div>
+        <div class="rb-left rb-3 sign-cell">
+          <div class="sign-block">
+            <div class="sign-head">
+              <span class="sign-label">Supervisor</span>
+              <span class="sign-line"></span>
+            </div>
+            <div class="sign-name">
+              <span class="paren">(</span>
+              <span class="emp-name">
+                <%= data?.head?.[0]?.supervisor || "-" %>
+              </span>
+              <span class="paren">)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row-bottom-row4">
+        <div class="col col33 sign-cell">
+          <div class="sign-block">
+            <div class="sign-head">
+              <span class="sign-label">QA</span>
+              <span class="sign-line"></span>
+            </div>
+            <div class="sign-name">
+              <span class="paren">(</span>
+              <span class="emp-name">
+                <%= data?.head?.[0]?.qa || "-" %>
+              </span>
+              <span class="paren">)</span>
+            </div>
+          </div>
+        </div>
+        <div class="col col34 sign-cell">
+          <div class="sign-block">
+            <div class="sign-head">
+              <span class="sign-label">Mix Color</span>
+              <span class="sign-line"></span>
+            </div>
+            <div class="sign-name">
+              <span class="paren">(</span>
+              <span class="emp-name">
+                <%= data?.head?.[0]?.mix_color || "-" %>
+              </span>
+              <span class="paren">)</span>
+            </div>
+          </div>
+        </div>
+        <div class="col col33 sign-cell">
+          <div class="sign-block">
+            <div class="sign-head">
+              <span class="sign-label">Manager</span>
+              <span class="sign-line"></span>
+            </div>
+            <div class="sign-name">
+              <span class="paren">(</span>
+              <span class="emp-name">
+                <%= data?.head?.[0]?.manager || "-" %>
+              </span>
+              <span class="paren">)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

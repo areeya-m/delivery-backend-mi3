@@ -19,18 +19,28 @@
 | | `vehicle_quantity` | `vehicle_reject` | `vehicle_reject_remark` |
 |---|---|---|---|
 | **ส่งงาน** | DR Requested (Qty) — default | Reject (Qty) — user input | Remark |
-| **รับคืน** | DR Requested (Qty) — default | **Actual (Qty)** — user input | Remark |
+| **รับคืน** | DR Requested (Qty) — default | **Remaining (Qty)** — auto-calc จาก DR Requested – Actual | Remark |
 
-### สูตร Auto-calc (เหมือนกันทั้งคู่ ต่างแค่ label)
+> **หมายเหตุ:** `vehicle_reject` สำหรับรับคืน = จำนวนที่ **ยังไม่ได้รับคืน** (Remaining)
+> ตัวอย่าง: DR รับคืน 500 ชิ้น รับคืนครบ → `vehicle_quantity=500, vehicle_reject=0`
+
+### สูตร Auto-calc (สูตร DB เดียวกันทั้งคู่ ต่างแค่ label และที่มาของ vehicle_reject)
 ```
-ส่งงาน:  Actual (Auto)    = vehicle_quantity – vehicle_reject
-รับคืน:  Remaining (Auto) = vehicle_quantity – vehicle_reject
+ส่งงาน:  Actual (Auto)        = vehicle_quantity – vehicle_reject   [vehicle_reject = Reject ที่ user กรอก]
+รับคืน:  Actual returned (Auto) = vehicle_quantity – vehicle_reject   [vehicle_reject = Remaining ที่ system คำนวณ]
 ```
+
+### Input flow เปรียบเทียบ
+| | User กรอก | System คำนวณ | เก็บใน DB |
+|---|---|---|---|
+| ส่งงาน | Reject (Qty) | Actual = qty – reject | vehicle_reject = Reject |
+| รับคืน | Actual (Qty) | Remaining = qty – actual | vehicle_reject = **Remaining** |
 
 ### ทำไมถึงเลือกแนวนี้
 - ไม่ต้องแก้ DB schema — ไม่กระทบ report เดิมและระบบอื่นที่ใช้ vehicle_quantity/vehicle_reject
 - ส่งงาน flow ไม่เปลี่ยนเลย 100%
-- ต้องการแค่ `delivery_type_id` เพื่อแยก interpretation ของ field
+- สูตร `Actual = vehicle_quantity – vehicle_reject` ใช้ได้ทั้ง 2 ประเภท
+- ต้องการแค่ `delivery_type_id` เพื่อแยก label และ input field
 
 ---
 
@@ -43,13 +53,13 @@
 | F3 | Conditional column: ส่งงาน → Reject (Qty) / รับคืน → Remaining (Qty) | do_manage.ejs + js | ⬜ |
 | F4 | Rename column: สาเหตุที่ไม่รับ → Remark | do_manage.ejs | ⬜ |
 | F5 | Auto-calc ส่งงาน: Actual = Requested – Reject | do_manage.js | ⬜ |
-| F6 | Auto-calc รับคืน: Remaining = Requested – Actual | do_manage.js | ⬜ |
+| F6 | Auto-calc รับคืน: Remaining = Requested – Actual → store เป็น vehicle_reject | do_manage.js | ⬜ |
 | F7 | Validation รับคืน: Actual ≤ Requested, ≥ 0, popup แจ้งเตือน | do_manage.js | ⬜ |
-| F8 | Remark required: ส่งงาน Reject > 0 / รับคืน Remaining > 0 | do_manage.js | ⬜ |
-| F9 | Delivery Status รับคืน: Complete / Partial | delivery.models.js | ⬜ |
+| F8 | Remark required: vehicle_reject > 0 (ทั้ง 2 ประเภท — Reject > 0 / Remaining > 0) | do_manage.js | ⬜ |
+| F9 | Delivery Status รับคืน: Complete (vehicle_reject=0) / Partial (vehicle_reject>0) | delivery.models.js | ⬜ |
 | F10 | Rename Balance → ยอดรอเปิด DR (logic เดิม) | dr_manage.ejs | ⬜ |
 | F11 | เพิ่ม ยอดจัดส่งสำเร็จ = SUM(ส่งงาน Actual) – SUM(รับคืน Actual) | dr_manage.ejs + js + models.js | ⬜ |
-| F12 | DO Reject column รับคืน: สูตร = vehicle_quantity – vehicle_reject | do_order.ejs + models.js | ⬜ |
+| F12 | DO Reject column รับคืน: แสดง vehicle_reject (= Remaining) | do_order.ejs + models.js | ⬜ |
 | F13 | Tooltips: DR Requested / Actual / Reject / Remaining | do_manage.ejs | ⬜ |
 
 ---
@@ -89,29 +99,38 @@
 
 ### Confirm DO — ประเภทรับคืน (ใหม่)
 - User กรอก: Actual (Qty) = จำนวนที่รับคืนจริง
-- Auto: Remaining = DR Requested – Actual
-- Remark required: Remaining > 0
+- Auto (frontend): Remaining = DR Requested – Actual → แสดงใน column Remaining
+- **DB stores:** `vehicle_reject` = Remaining (ไม่ใช่ Actual)
+- Remark required: Remaining > 0 (= vehicle_reject > 0)
 - Validation: 0 ≤ Actual ≤ DR Requested
 - Error popup: "จำนวนที่กรอกต้องไม่เกินจำนวนที่ระบุใน DR"
 
+> **ตัวอย่าง:** DR รับคืน 500, User กรอก Actual = 500
+> → Remaining = 0 → DB: `vehicle_quantity=500, vehicle_reject=0`
+> → Actual returned (query time) = vehicle_quantity – vehicle_reject = 500 ✓
+
 ### Delivery Status — รับคืน
-| เงื่อนไข | สถานะ |
-|---------|-------|
-| Actual = DR Requested | Complete |
-| Actual < DR Requested | Partial |
-| Actual > DR Requested | ❌ ไม่อนุญาต + Popup |
+| เงื่อนไข | DB (vehicle_reject) | สถานะ |
+|---------|---------------------|-------|
+| รับคืนครบ (Actual = Requested) | vehicle_reject = 0 | Complete |
+| รับคืนบางส่วน (Actual < Requested) | vehicle_reject > 0 | Partial |
+| Actual > Requested | ❌ ไม่อนุญาต + Popup (F7 บล็อกก่อน) | — |
 
 ### ยอดจัดส่งสำเร็จ (ระดับ DR)
 ```
-= SUM(vehicle_quantity – vehicle_reject ของทุก DO ประเภทส่งงาน)
-– SUM(vehicle_reject ของทุก DO ประเภทรับคืน)
+สูตรเดียวกันทั้ง 2 ประเภท: Actual = vehicle_quantity – vehicle_reject
+
+ยอดจัดส่งสำเร็จ
+  = SUM(vehicle_quantity – vehicle_reject ของทุก DO ประเภทส่งงาน, do_status > 3)
+  – SUM(vehicle_quantity – vehicle_reject ของทุก DO ประเภทรับคืน, do_status > 3)
 ```
 
 ### DO Reject column (รายการ DO)
 ```
-ส่งงาน:  DO Reject = vehicle_reject
-รับคืน:  DO Reject = vehicle_quantity – vehicle_reject  (= Remaining)
+ส่งงาน:  DO Reject = vehicle_reject            (= Reject qty ที่ปฏิเสธ)
+รับคืน:  DO Reject = vehicle_reject            (= Remaining = ยังไม่ได้รับคืน)
 ```
+> ทั้ง 2 ประเภทแสดง `vehicle_reject` เหมือนกัน — ต่างแค่ label ใน column header
 
 ---
 

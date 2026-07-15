@@ -443,6 +443,61 @@ const validateOwner = async (req)=>{
     return req.mi_owner === 'SIRI' ? true : false
 }
 
+// ─── Delivery Return Business Logic (F5–F12) ────────────────────────────────
+//
+// DB storage สำหรับ vehicle_reject:
+//   ส่งงาน → vehicle_reject = Reject qty (user input โดยตรง)
+//   รับคืน → vehicle_reject = Remaining (system คำนวณ = DR Requested – Actual)
+//
+// ผลคือสูตร Actual = vehicle_quantity – vehicle_reject ใช้ได้ทั้ง 2 ประเภท
+// ตัวอย่าง: รับคืน 500 ครบ → vehicle_quantity=500, vehicle_reject=0, Actual=500
+
+const DELIVERY_TYPE = { SEND: 1, RETURN: 2, OUTSOURCE: 3 }
+
+// F5/F5b: Actual = vehicle_quantity – vehicle_reject (สูตรเดียวกันทั้ง 2 ประเภท)
+const calcActualQty = (vehicle_quantity, vehicle_reject) =>
+    vehicle_quantity - vehicle_reject
+
+// F6: คำนวณ Remaining ก่อน INSERT/UPDATE (สำหรับ รับคืน เท่านั้น)
+// ผลลัพธ์นี้คือค่าที่จะ store เป็น vehicle_reject
+const calcRemainingToStore = (requested, actual_input) =>
+    requested - actual_input
+
+// F7: Validate Actual ที่ user กรอก (รับคืน) — ก่อนคำนวณ Remaining
+const validateReturnActual = (actual, requested) => {
+    if (actual < 0 || actual > requested)
+        return { valid: false, message: 'จำนวนที่กรอกต้องไม่เกินจำนวนที่ระบุใน DR' }
+    return { valid: true, message: '' }
+}
+
+// F8: Remark required — vehicle_reject > 0 (เงื่อนไขเดียวกันทั้ง 2 ประเภท)
+// ส่งงาน: Reject > 0  /  รับคืน: Remaining > 0
+const isRemarkRequired = (vehicle_reject) => vehicle_reject > 0
+
+// F9: Delivery Status รับคืน — ดูจาก vehicle_reject (= Remaining)
+// Complete: vehicle_reject = 0 (รับคืนครบ)  /  Partial: vehicle_reject > 0
+const getReturnDeliveryStatus = (vehicle_reject) =>
+    vehicle_reject === 0 ? 'Complete' : 'Partial'
+
+// F11: ยอดจัดส่งสำเร็จ = SUM(ส่งงาน Actual) – SUM(รับคืน Actual)
+// รับ doList: [{ delivery_type_id, do_status, vehicle_quantity, vehicle_reject }]
+// นับเฉพาะ DO ที่ do_status > 3 (Confirm แล้ว)
+// ทั้ง 2 ประเภท: Actual = vehicle_quantity – vehicle_reject
+const calcNetDelivered = (doList) => {
+    const send_actual = doList
+        .filter(d => d.delivery_type_id === DELIVERY_TYPE.SEND && d.do_status > 3)
+        .reduce((sum, d) => sum + (d.vehicle_quantity - d.vehicle_reject), 0)
+    const return_actual = doList
+        .filter(d => d.delivery_type_id === DELIVERY_TYPE.RETURN && d.do_status > 3)
+        .reduce((sum, d) => sum + (d.vehicle_quantity - d.vehicle_reject), 0)
+    return send_actual - return_actual
+}
+
+// F12: DO Reject column — ทั้ง 2 ประเภทแสดง vehicle_reject
+// ส่งงาน: vehicle_reject = Reject qty  /  รับคืน: vehicle_reject = Remaining
+const calcDOReject = (vehicle_quantity, vehicle_reject, delivery_type_id) =>
+    vehicle_reject
+
 module.exports = {
     isDuplicateDR, setJobItem, 
     setRouteID, setVehicleFollower, setPalletRequestDO, setItemRequestDO,
@@ -451,5 +506,10 @@ module.exports = {
 
     setDistanceDO, setVehicleMaster, calculateFixedCost, calculateLaborCost,
     calculateVariableCost, calculateCostDO, calculateCostJob, validateCostDO, validateOwner,
-    setInfoDOMaster, setDRAdress
+    setInfoDOMaster, setDRAdress,
+
+    DELIVERY_TYPE,
+    calcActualQty, calcRemainingToStore,
+    validateReturnActual, isRemarkRequired,
+    getReturnDeliveryStatus, calcNetDelivered, calcDOReject
 }

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "SET NODE_ENV=development& nodemon index.js",
     "monitor": "SET NODE_ENV=production& nodemon index.js",
-    "production": "SET NODE_ENV=production& pm2 start index.js --name api-mi3 -i 1"
+    "production": "SET NODE_ENV=production& pm2 start index.js --name api-mi3 -i 1",
+    "test": "jest --testPathPatterns=__tests__"
   },
   "keywords": [],
   "author": "",
@@ -29,5 +30,8 @@
     "tedious": "^14.5.0",
     "xlsx": "^0.18.5",
     "yallist": "^5.0.0"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2"
   }
 }

@@ -1,5 +1,5 @@
 const { Sequelize } = require('sequelize')
-const connection = new Sequelize('mi', 'timesheet_mi2', 'Mi@admin', {
+const connection = new Sequelize('AUTHEN', 'mi', 'miadmin', {
     host: '192.168.5.10',
     dialect: 'mssql',
 	logging: false,

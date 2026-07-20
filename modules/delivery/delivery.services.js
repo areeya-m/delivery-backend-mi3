@@ -479,16 +479,16 @@ const isRemarkRequired = (vehicle_reject) => vehicle_reject > 0
 const getReturnDeliveryStatus = (vehicle_reject) =>
     vehicle_reject === 0 ? 'Complete' : 'Partial'
 
-// F11: ยอดจัดส่งสำเร็จ = SUM(ส่งงาน Actual) – SUM(รับคืน Actual)
-// รับ doList: [{ delivery_type_id, do_status, vehicle_quantity, vehicle_reject }]
-// นับเฉพาะ DO ที่ do_status > 3 (Confirm แล้ว)
-// ทั้ง 2 ประเภท: Actual = vehicle_quantity – vehicle_reject
+// F11: ยอดจัดส่งสำเร็จ = SUM(ส่งงาน Actual) – SUM(รับคืน**สินค้า** Actual)
+// รับ doList: [{ delivery_type_id, commercial_type, do_status, vehicle_quantity, vehicle_reject }]
+// นับเฉพาะ DO ที่ do_status > 3 (Confirm แล้ว) และ commercial_type = 1 (สินค้า) เท่านั้น
+// Actual = vehicle_quantity – vehicle_reject (ใช้ทั้ง 2 ประเภท)
 const calcNetDelivered = (doList) => {
     const send_actual = doList
-        .filter(d => d.delivery_type_id === DELIVERY_TYPE.SEND && d.do_status > 3)
+        .filter(d => d.delivery_type_id === DELIVERY_TYPE.SEND && d.commercial_type === 1 && d.do_status > 3)
         .reduce((sum, d) => sum + (d.vehicle_quantity - d.vehicle_reject), 0)
     const return_actual = doList
-        .filter(d => d.delivery_type_id === DELIVERY_TYPE.RETURN && d.do_status > 3)
+        .filter(d => d.delivery_type_id === DELIVERY_TYPE.RETURN && d.commercial_type === 1 && d.do_status > 3)
         .reduce((sum, d) => sum + (d.vehicle_quantity - d.vehicle_reject), 0)
     return send_actual - return_actual
 }

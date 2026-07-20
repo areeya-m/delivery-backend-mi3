@@ -14,9 +14,8 @@ REST API backend สำหรับระบบจัดการโรงงา
 npm run dev          # Development — nodemon, NODE_ENV=development
 npm run monitor      # Production monitoring — nodemon, NODE_ENV=production
 npm run production   # Production — PM2 cluster (pm2 start index.js)
+npm test             # Jest — modules/delivery/__tests__/ (43 tests, ~0.4s)
 ```
-
-ไม่มี test command — ไม่มี test suite ใน project นี้
 
 ---
 
@@ -34,6 +33,7 @@ modules/<name>/
   <name>.controllers.js   ← Request handlers (req/res)
   <name>.models.js        ← DB queries (Sequelize / raw SQL)
   <name>.services.js      ← Business logic, data transformation
+  __tests__/              ← Jest unit tests (delivery module only)
 permission/
   authentication.js       ← Token expiry check → 401
   permission.js           ← INSERT/UPDATE/DELETE guards
@@ -41,6 +41,9 @@ includes/
   handle.error.js         ← catchError() wrapper, global error middleware
 logs/
   logs.txt                ← Error log (timestamp + stack trace)
+scratch/
+  generate-testcase.js    ← สร้างไฟล์ testcase-delivery-return.xlsx (XLSX)
+  generate-report.js      ← สร้างรายงาน Word report-delivery-return.docx (docx)
 ```
 
 ### Data Flow
@@ -102,6 +105,14 @@ router.get('/path', catchError(controller.myHandler))
 | config        | ^3.3.7    | Environment config             |
 | md5           | ^2.3.0    | Hash password                  |
 | axios         | ^1.2.6    | HTTP client (ใช้ใน services)  |
+| docx          | ^9.7.1    | สร้างไฟล์ Word (.docx)        |
+| numeral       | ^2.0.6    | Format ตัวเลข                 |
+| cors          | ^2.8.5    | CORS middleware                |
+
+**devDependencies**
+| Package       | Version   | ใช้ทำอะไร                    |
+|---------------|-----------|-------------------------------|
+| jest          | ^30.4.2   | Unit test runner               |
 
 ---
 
@@ -113,6 +124,75 @@ router.get('/path', catchError(controller.myHandler))
 - **Email**: `mi-mail-robot@sirivatana.onmicrosoft.com` via Office365
 
 ต้องอยู่ใน local network หรือต่อ VPN เพื่อเข้าถึง DB และ file share
+
+---
+
+## Delivery Module — Domain Model (สำคัญ)
+
+### ประเภท DR/DO
+
+| ฟิลด์              | ค่า | ความหมาย          |
+|--------------------|-----|--------------------|
+| `delivery_type_id` | 1   | ส่งงาน             |
+| `delivery_type_id` | 2   | รับคืน             |
+| `delivery_type_id` | 3   | Outsource          |
+| `commercial_type`  | 1   | สินค้า (Finish Goods) |
+| `commercial_type`  | 2   | ไม่ใช่สินค้า       |
+
+**Scope guard รับคืนสินค้า**: `delivery_type_id === 2 && commercial_type === 1`
+— พฤติกรรมใหม่ทั้งหมดอยู่ภายใต้เงื่อนไขนี้เท่านั้น
+
+### do_status
+
+| ค่า | ความหมาย                      |
+|-----|-------------------------------|
+| 3   | Planned (ยังไม่ Confirm)       |
+| 4   | Complete (ส่ง/รับคืนครบ)      |
+| 5   | Partial — ส่งงาน (Reject > 0) |
+| 6   | Partial — รับคืนสินค้า (Remaining > 0) |
+
+สถานะ DO อัพเดทที่ frontend (`do_manage.js`):
+- ส่งงาน: `do_status + 1` (Complete=4 หรือ Partial=5)
+- รับคืนสินค้า: `do_status + 3` เสมอ → 3+3=6 (Partial) หรือ overwrite เป็น 4 (Complete)
+
+### vehicle_reject — dual meaning
+
+| delivery_type_id | ความหมาย vehicle_reject          |
+|------------------|----------------------------------|
+| 1 (ส่งงาน)       | จำนวนที่ลูกค้าปฏิเสธ (Reject)   |
+| 2 (รับคืน)       | จำนวนคงเหลือ = DR Requested – Actual Returned |
+
+### Services ที่เพิ่มใน delivery.services.js
+
+```js
+DELIVERY_TYPE          // { SEND: 1, RETURN: 2, OUTSOURCE: 3 }
+calcActualQty()        // vehicle_quantity - vehicle_reject
+calcRemainingToStore() // requested - actual (for return goods)
+validateReturnActual() // actual < 0 || actual > requested → invalid
+isRemarkRequired()     // vehicle_reject > 0
+getReturnDeliveryStatus() // vehicle_reject === 0 → 'Complete' else 'Partial'
+calcNetDelivered()     // SUM(send actual) – SUM(return actual), do_status > 3, ct=1
+calcDOReject()         // คืนค่า vehicle_reject (ทั้ง 2 ประเภท)
+```
+
+### Balance (ยอดรอเปิด DR) — getDetailJobModel
+
+```sql
+balance = WI.qty1
+        - ISNULL(dr_request.dr_quantity, 0)   -- DR ส่งงาน
+        + ISNULL(dr_return.dr_quantity, 0)    -- DR รับคืน
+        + ISNULL(do_send_rej.do_reject, 0)    -- Reject ที่ยังไม่ส่งจริง (กลับเข้า pool)
+        - ISNULL(do_return_rem.do_reject, 0)  -- Remaining รับคืนที่ไม่ได้รับคืนจริง
+```
+
+`do_send_rej` และ `do_return_rem` คือ OUTER APPLY subquery รวม `vehicle_reject` จาก `tb_do_vehicle` เฉพาะ `do_status > 3`
+
+### Jest Tests
+
+ไฟล์: `modules/delivery/__tests__/delivery-return.test.js`
+- 43 test cases ครอบคลุม F1–F13 ของ delivery.services.js
+- Run: `npm test`
+- ทดสอบ pure functions ใน services เท่านั้น — ไม่มี DB mock
 
 ---
 

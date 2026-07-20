@@ -443,7 +443,8 @@ const getDetailJobModel = async (req, transaction)=>{
             hrm_employee.emp_firstname_th+' '+hrm_employee.emp_lastname_th AS ae_emp_name,
             mi.custid AS customer_id,
             mi.qty1 AS quantity,
-            (mi.qty1 - ISNULL(dr_request.dr_quantity, 0)) + ISNULL(dr_return.dr_quantity, 0) AS balance,
+            (mi.qty1 - ISNULL(dr_request.dr_quantity, 0)) + ISNULL(dr_return.dr_quantity, 0)
+            + ISNULL(do_send_rej.do_reject, 0) - ISNULL(do_return_rem.do_reject, 0) AS balance,
             mi.custid AS customer_id,
             customer.custName AS customer_name,
             mi.due1 AS due_date,
@@ -454,23 +455,45 @@ const getDetailJobModel = async (req, transaction)=>{
         LEFT JOIN HRM.dbo.hrm_employee ON hrm_employee.emp_id = CAST(mi.emp_id AS VARCHAR(10))
         LEFT JOIN mi.dbo.customer ON customer.custid = mi.custid
         OUTER APPLY (
-                SELECT SUM(tb_dr_head.dr_quantity) AS dr_quantity, job_id
-                FROM DR_DO.dbo.tb_dr_head
-                WHERE tb_dr_head.job_id = '${job_id}'
-                AND tb_dr_head.request_work_type_id <> 3
-                AND tb_dr_head.commercial_type = 1
-                AND tb_dr_head.delivery_type_id IN (1, 3)
-                GROUP BY tb_dr_head.job_id
+            SELECT SUM(tb_dr_head.dr_quantity) AS dr_quantity, job_id
+            FROM DR_DO.dbo.tb_dr_head
+            WHERE tb_dr_head.job_id = '${job_id}'
+            AND tb_dr_head.request_work_type_id <> 3
+            AND tb_dr_head.commercial_type = 1
+            AND tb_dr_head.delivery_type_id IN (1, 3)
+            GROUP BY tb_dr_head.job_id
         ) dr_request
         OUTER APPLY (
-                SELECT SUM(tb_dr_head.dr_quantity) AS dr_quantity, job_id
-                FROM DR_DO.dbo.tb_dr_head
-                WHERE tb_dr_head.job_id = '${job_id}'
-                AND tb_dr_head.request_work_type_id <> 3
-                AND tb_dr_head.commercial_type = 1
-                AND tb_dr_head.delivery_type_id = 2
-                GROUP BY tb_dr_head.job_id
+            SELECT SUM(tb_dr_head.dr_quantity) AS dr_quantity, job_id
+            FROM DR_DO.dbo.tb_dr_head
+            WHERE tb_dr_head.job_id = '${job_id}'
+            AND tb_dr_head.request_work_type_id <> 3
+            AND tb_dr_head.commercial_type = 1
+            AND tb_dr_head.delivery_type_id = 2
+            GROUP BY tb_dr_head.job_id
         ) dr_return
+        OUTER APPLY (
+            SELECT SUM(tb_do_vehicle.vehicle_reject) AS do_reject
+            FROM DR_DO.dbo.tb_do_vehicle
+            LEFT JOIN DR_DO.dbo.tb_do_head ON tb_do_head.do_number = tb_do_vehicle.do_number
+            LEFT JOIN DR_DO.dbo.tb_dr_head ON tb_dr_head.dr_number = tb_do_head.dr_number
+            WHERE tb_dr_head.job_id = '${job_id}'
+            AND tb_dr_head.commercial_type = 1
+            AND tb_dr_head.delivery_type_id IN (1, 3)
+            AND tb_dr_head.request_work_type_id <> 3
+            AND tb_do_head.do_status > 3
+        ) do_send_rej
+        OUTER APPLY (
+            SELECT SUM(tb_do_vehicle.vehicle_reject) AS do_reject
+            FROM DR_DO.dbo.tb_do_vehicle
+            LEFT JOIN DR_DO.dbo.tb_do_head ON tb_do_head.do_number = tb_do_vehicle.do_number
+            LEFT JOIN DR_DO.dbo.tb_dr_head ON tb_dr_head.dr_number = tb_do_head.dr_number
+            WHERE tb_dr_head.job_id = '${job_id}'
+            AND tb_dr_head.commercial_type = 1
+            AND tb_dr_head.delivery_type_id = 2
+            AND tb_dr_head.request_work_type_id <> 3
+            AND tb_do_head.do_status > 3
+        ) do_return_rem
         WHERE mi.JobId = '${job_id}'
     `
     return await connection.query(sql)
@@ -1203,10 +1226,14 @@ const getDRModel = async (req, transaction) => {
         SELECT
             dr.*, total.total_delivery, total.total_reject,
             request_type_work.request_work_type_name,
+            dlv_type.delivery_type_name,
+            com_type.commercial_type_name,
             source_place.source_place_name, postpone.postpone_name,
             do.count_do
         FROM DR_DO.dbo.tb_dr_head AS dr
         LEFT JOIN DR_DO.dbo.tb_master_request_type_work AS request_type_work ON request_type_work.request_work_type_id = dr.request_work_type_id
+        LEFT JOIN DR_DO.dbo.tb_master_delivery_type AS dlv_type ON dlv_type.delivery_type_id = dr.delivery_type_id
+        LEFT JOIN DR_DO.dbo.tb_master_commercial_type AS com_type ON com_type.commercial_type_id = dr.commercial_type
         LEFT JOIN DR_DO.dbo.tb_master_source_place AS source_place ON source_place.source_place_id = dr.source_place
         LEFT JOIN DR_DO.dbo.tb_master_postpone_remark AS postpone ON postpone.postpone_id = dr.postpone_remark
         OUTER APPLY (SELECT COUNT(*) AS count_do FROM DR_DO.dbo.tb_do_head WHERE tb_do_head.dr_number = dr.dr_number) do
@@ -1222,6 +1249,7 @@ const getDRModel = async (req, transaction) => {
             GROUP BY tb_dr_head.dr_number
         ) total
         WHERE dr.job_id = '${job_id}'
+        ORDER BY dr.delivery_date DESC, dr.dr_number DESC
     `
     return await connection.query(sql)
     .then(([data])=>{

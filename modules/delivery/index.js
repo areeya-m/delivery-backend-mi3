@@ -65,7 +65,7 @@ Router.post("/master_data/request_work_type/create", async (req, res)=>{
 
 /* ---------- Delivery - JOB ----------*/
 Router.get("/job/fetch_job", async (req, res)=>{
-    const data = await controllers.getListJob()
+    const data = await controllers.getListJob(req.query)
     res.send(data).status(200)
 })
 

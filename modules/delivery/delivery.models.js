@@ -374,31 +374,42 @@ const masterThailandAddressModel = async (req, transaction)=>{
 }
 
 /* ---------- Delivery - JOB ----------*/
-const getListJobModel = async (req, transaction)=>{
-    /*
-        'J82400371',
-        'J82400356',
-        'J52200636',
-        'J82400374',
-        'J12400145',
-        'J12400139',
-        'J12400136',
-        'J52400470',
-        'J82401587',
-        'J52400466',
-        'J12200195',
-        'J12200086',
-        'J52201223',
-        'J82201590',
-        'J52201050',
-        'J82201799',
-        'J82201284',
-        'J12200055',
-        'J12100205',
-        'J82400376'
-    */
-    const sql = `
-        SELECT TOP 5000
+const getListJobModel = async (req)=>{
+    const draw    = parseInt(req.draw)   || 1
+    const start   = parseInt(req.start)  || 0
+    const length  = parseInt(req.length) || 50
+    const searchVal = (req.search && req.search.value) ? req.search.value.replace(/'/g, "''") : ''
+    const orderColIdx = (req.order && req.order[0]) ? parseInt(req.order[0].column) : 6
+    const orderDir    = (req.order && req.order[0] && req.order[0].dir === 'asc') ? 'ASC' : 'DESC'
+
+    const columnMap = [
+        'mi.jobid', 'mi.job_name', 'hrm_employee.emp_firstname_th',
+        'customer.custName', 'mi.qty1', 'mi.ok1',
+        'mi.createDate', 'mi.goToLaos', 'mi.closedByDeliveryDept'
+    ]
+    const orderCol = columnMap[orderColIdx] || 'mi.createDate'
+
+    const searchFilter = searchVal
+        ? `AND (mi.jobid LIKE N'%${searchVal}%' OR mi.job_name LIKE N'%${searchVal}%' OR ISNULL(customer.custName,'') LIKE N'%${searchVal}%'
+            OR ISNULL(hrm_employee.emp_firstname_th,'') LIKE N'%${searchVal}%'
+            OR ISNULL(hrm_employee.emp_lastname_th,'') LIKE N'%${searchVal}%'
+          )`
+        : ''
+
+    const baseFrom = `
+        FROM mi.dbo.mi
+        LEFT JOIN HRM.dbo.hrm_employee ON hrm_employee.emp_id = CAST(mi.emp_id AS VARCHAR(10))
+        LEFT JOIN mi.dbo.customer ON customer.custID = mi.custid
+        WHERE mi.createDate >= '2024-01-01'
+        AND NOT EXISTS (SELECT 1 FROM mi.dbo.mi_delivery WHERE mi_delivery.JobId = mi.jobid)
+        AND mi.docType = 'job'
+        AND mi.cancelJob = 0
+        AND mi.deleteJob = 0
+        ${searchFilter}
+    `
+    const sqlCount = `SELECT COUNT(*) AS total ${baseFrom}`
+    const sqlData  = `
+        SELECT
             mi.jobid AS job_id,
             mi.job_name,
             mi.qty1 AS job_quantity,
@@ -409,26 +420,24 @@ const getListJobModel = async (req, transaction)=>{
             ISNULL(customer.custName, '') AS customer_name,
             CAST(closedByDeliveryDept AS INT) AS close_job_delivery,
             closedByDeliveryDeptTime AS close_job_delivery_date
-        FROM mi.dbo.mi
-        LEFT JOIN HRM.dbo.hrm_employee ON hrm_employee.emp_id = CAST(mi.emp_id AS VARCHAR(10))
-        LEFT JOIN mi.dbo.customer ON customer.custID = mi.custid
-        WHERE mi.createDate >= '2024-01-01'
-        AND NOT EXISTS (SELECT 1 FROM mi.dbo.mi_delivery WHERE mi_delivery.JobId = mi.jobid)
-        AND mi.docType = 'job'
-        AND mi.cancelJob = 0
-        AND mi.deleteJob = 0
-        ORDER BY mi.createDate DESC
+        ${baseFrom}
+        ORDER BY ${orderCol} ${orderDir}
+        OFFSET ${start} ROWS FETCH NEXT ${length} ROWS ONLY
     `
-    return await connection.query(sql)
-    .then(([data])=>{
-        return data
-    })
-    .catch((err)=>{
+    try {
+        const [countRes, dataRes] = await Promise.all([
+            connection.query(sqlCount),
+            connection.query(sqlData)
+        ])
         return {
-            success: false,
-            message: err
+            draw,
+            recordsTotal: countRes[0][0].total,
+            recordsFiltered: countRes[0][0].total,
+            data: dataRes[0]
         }
-    })
+    } catch(err) {
+        return { success: false, message: err }
+    }
 }
 
 const getDetailJobModel = async (req, transaction)=>{

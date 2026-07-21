@@ -398,8 +398,7 @@ const getListJobModel = async (req, transaction)=>{
         'J82400376'
     */
     const sql = `
-        SELECT
-            --TOP 5000
+        SELECT TOP 5000
             mi.jobid AS job_id,
             mi.job_name,
             mi.qty1 AS job_quantity,
@@ -411,14 +410,13 @@ const getListJobModel = async (req, transaction)=>{
             CAST(closedByDeliveryDept AS INT) AS close_job_delivery,
             closedByDeliveryDeptTime AS close_job_delivery_date
         FROM mi.dbo.mi
-        LEFT JOIN HRM.dbo.hrm_employee ON hrm_employee.emp_id = CAST(mi.emp_id AS VARCHAR(10)) 
+        LEFT JOIN HRM.dbo.hrm_employee ON hrm_employee.emp_id = CAST(mi.emp_id AS VARCHAR(10))
         LEFT JOIN mi.dbo.customer ON customer.custID = mi.custid
-        WHERE YEAR(mi.createDate) >= '2024'
-        AND mi.jobid NOT IN (SELECT JobId FROM mi.dbo.mi_delivery WHERE mi_delivery.JobId = mi.jobid)
+        WHERE mi.createDate >= '2024-01-01'
+        AND NOT EXISTS (SELECT 1 FROM mi.dbo.mi_delivery WHERE mi_delivery.JobId = mi.jobid)
         AND mi.docType = 'job'
         AND mi.cancelJob = 0
-		AND mi.deleteJob = 0
-        --AND NOT IN (SELECT 1 FROM mi.dbo.mi_delivery WHERE mi_delivery.JobId = mi.jobid)
+        AND mi.deleteJob = 0
         ORDER BY mi.createDate DESC
     `
     return await connection.query(sql)
